@@ -5,7 +5,7 @@
 
 // The Go build tag "appsec" was introduced to avoid having CGO_ENABLED=0 breaking changes
 // due to purego's dynamic link against libdl.so, which is not expected when CGO is disabled.
-//go:build !cgo && !appsec
+//go:build !cgo && !cgobindings && !appsec
 
 package support
 

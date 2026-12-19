@@ -29,7 +29,7 @@ import (
 // Library lifetime boundary: [Handle.retain] and [Handle.Close] only govern the
 // lifetime of the underlying C ddwaf_handle. They do not keep the libddwaf
 // shared library loaded. That shared library is a process-wide singleton
-// loaded once via purego.Dlopen (see internal/bindings) and is never Dlclosed
+// loaded once by internal/bindings and never unloaded
 // during normal operation. As a consequence, symbols such as
 // bindings.Lib.ContextDestroy or bindings.Lib.SubcontextDestroy remain
 // resolvable for the entire lifetime of the process, and Context/SubContext
