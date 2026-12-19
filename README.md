@@ -307,17 +307,30 @@ Here is an example of the flow of operations on a simple call to `Run()`:
 - Decode the matches and actions
 - Unlock the mutex; append the pinner to the context's pinner list (unpinned on `Close()`)
 
-### CGO-less C Bindings
+### Calling libddwaf without a C compiler
 
-This library uses [purego](https://github.com/ebitengine/purego) to implement C bindings without requiring use of CGO at compilation time. The high-level workflow
-is to embed the C shared library using `go:embed`, dump it into a file, open the library using `dlopen`, load the
-symbols using `dlsym`, and finally call them. On Linux systems, using `memfd_create(2)` enables the library to be loaded without
-writing to the filesystem.
+By default, go-libddwaf calls the embedded library using [purego](https://github.com/ebitengine/purego).
+With `CGO_ENABLED=0`, pass `-tags appsec` to opt into dynamic linking.
+
+On Go 1.28 you can try [Go's experimental bindings](https://go.dev/doc/go1.28#cgo)
+without a C compiler or the `appsec` tag:
+
+```sh
+GOEXPERIMENT=cgobindings CGO_ENABLED=bindings go test ./...
+```
+
+If your application also uses traditional cgo packages, use `CGO_ENABLED=1`
+with the same experiment. In both modes Go sets the `cgobindings` build tag
+and generates the calls and log callback. Do not set this tag manually.
+`datadog.no_waf` disables the WAF in every mode.
+
+Both backends load the shared library at runtime. On Linux, `memfd_create(2)`
+lets us do this without writing to the filesystem.
 
 Another requirement of `libddwaf` is to have a FHS filesystem on your machine and, for Linux, to provide `libc.so.6`,
 `libpthread.so.0`, and `libdl.so.2` as dynamic libraries.
 
-> :warning: Keep in mind that **purego only works on linux/darwin for amd64/arm64 and so does go-libddwaf.**
+The embedded targets are Linux and macOS on amd64 and arm64.
 
 ## Contributing pitfalls
 

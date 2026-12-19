@@ -3,15 +3,11 @@
 // This product includes software developed at Datadog (https://www.datadoghq.com/).
 // Copyright 2016-present Datadog, Inc.
 
-//go:build (!linux && !darwin) || (!amd64 && !arm64) || go1.29 || datadog.no_waf || (!cgo && !appsec)
+//go:build (!linux && !darwin) || (!amd64 && !arm64) || go1.29 || datadog.no_waf || (!cgo && !cgobindings && !appsec)
 
 package bindings
 
-import (
-	"errors"
-
-	"github.com/DataDog/go-libddwaf/v5/internal/log"
-)
+import "errors"
 
 type WAFLib struct{}
 
@@ -39,8 +35,6 @@ func (*WAFLib) BuilderGetConfigPaths(WAFBuilder, string) ([]string, error) { ret
 
 func (*WAFLib) BuilderDestroy(WAFBuilder) {}
 
-func (*WAFLib) SetLogCb(uintptr, log.Level) {}
-
 func (*WAFLib) Destroy(WAFHandle) {}
 
 func (*WAFLib) KnownAddresses(WAFHandle) []string { return nil }
@@ -66,5 +60,3 @@ func (*WAFLib) SubcontextDestroy(WAFSubcontext) {}
 func (*WAFLib) ObjectDestroy(*WAFObject, WAFAllocator) {}
 
 func (*WAFLib) ObjectFromJSON([]byte, WAFAllocator) (WAFObject, bool) { return WAFObject{}, false }
-
-func (*WAFLib) Handle() uintptr { return 0 }

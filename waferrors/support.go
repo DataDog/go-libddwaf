@@ -35,15 +35,13 @@ func (e UnsupportedGoVersionError) Error() string {
 	)
 }
 
-// CgoDisabledError is a wrapper error type helping to handle the error case of
-// trying to execute this package when cgo is disabled and the `appsec` go build
-// tag is not set.
+// CgoDisabledError reports that neither cgo, cgo bindings nor appsec is enabled.
 type CgoDisabledError struct{}
 
 // Error returns a message that explains that go-libddwaf is disabled without
 // cgo, and lists the shared libraries that are needed at run time on Linux.
 func (e CgoDisabledError) Error() string {
-	return "go-libddwaf is disabled when cgo is disabled unless you compile with the go build tag `appsec`. It will require libdl.so.2. libpthread.so.0 and libc.so.6 shared libraries at run time on linux"
+	return "go-libddwaf: cgo is disabled; enable cgo, use Go's cgo bindings, or build with -tags appsec. On Linux the WAF requires libdl.so.2, libpthread.so.0 and libc.so.6 at runtime"
 }
 
 // ManuallyDisabledError is a wrapper error type helping to handle the error

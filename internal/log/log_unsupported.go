@@ -3,12 +3,11 @@
 // This product includes software developed at Datadog (https://www.datadoghq.com/).
 // Copyright 2016-present Datadog, Inc.
 
-//go:build (!linux && !darwin) || (!amd64 && !arm64) || go1.29 || datadog.no_waf || (!cgo && !appsec)
+//go:build (!linux && !darwin) || (!amd64 && !arm64) || go1.29 || datadog.no_waf || (!cgo && !cgobindings && !appsec)
 
 package log
 
-// CallbackFunctionPointer returns a NULL pointer since this particular platform
-// configuration is not supported by purego, and cgo is disabled.
+// CallbackFunctionPointer returns NULL when the WAF is disabled.
 func CallbackFunctionPointer() uintptr {
 	return 0
 }
